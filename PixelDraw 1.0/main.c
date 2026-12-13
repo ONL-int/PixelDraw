@@ -67,26 +67,34 @@ void destroy(Canvas* canvas) {
 
 
 int main(void) {
-	//Canvas myCanvas = CreateCanvas(32, 32, 1280, 800);
-
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 
 	InitWindow(1280, 800, "PixelDraw");
 	SetWindowMinSize(1024, 700);
-	//SetWindowMaxSize(4096, 4096);
 	SetTargetFPS(60);
 	Canvas canvas = CreateCanvas(32, 32, GetScreenWidth(), GetScreenHeight());
-	//Vector2 circleposition = { (float)1000 / 2, (float)700 / 2 };
-	//SetExitKey(KEY_NULL);
 	while (!WindowShouldClose())
 	{
-		//BeginDrawing();
-		//ClearBackground(BLACK);
-		//DrawText("WElcome to PixelDraw", 300, 300, 30, RAYWHITE);
-		////DrawCircleV(circleposition, 40, YELLOW);
-		//EndDrawing();
+
+		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+			Vector2 mouse = GetMousePosition();
+			int gridx = (int)((mouse.x - canvas.offsetX) / canvas.pixelSize);
+			int gridy = (int)((mouse.y - canvas.offsetY) / canvas.pixelSize);
+			SetCanvaspixel(&canvas, gridx, gridy, BLUE);
+
+
+		}
+		syncTex(&canvas);
+		BeginDrawing();
+		ClearBackground(DARKGRAY);
+		Rectangle src = { 0.0f, 0.0f, (float)canvas.width, (float)canvas.height };
+		Rectangle destination = { canvas.offsetX, canvas.offsetY, canvas.width * canvas.pixelSize, canvas.height * canvas.pixelSize };
+		DrawTexturePro(canvas.texture, src, destination, (Vector2){0,0}, 0.0f, WHITE);
+		EndDrawing();
+
 
 	}
+	destroy(&canvas);
 	CloseWindow();
 	return 0;
 }
