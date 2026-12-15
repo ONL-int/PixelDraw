@@ -73,8 +73,22 @@ int main(void) {
 	SetWindowMinSize(1024, 700);
 	SetTargetFPS(60);
 	Canvas canvas = CreateCanvas(32, 32, GetScreenWidth(), GetScreenHeight());
+	int maxX = canvas.width - 1;
+	int maxY = canvas.height - 1;
+	SetCanvaspixel(&canvas, 0, 0, RED);
+	SetCanvaspixel(&canvas, maxX, 0, GREEN);
+	SetCanvaspixel(&canvas, 0, maxY, BLUE);
+	SetCanvaspixel(&canvas, maxX, maxY, YELLOW);
+	Color semiTransparent = { 255,255,255,128 };
+	SetCanvaspixel(&canvas, canvas.width / 2, canvas.height / 2, semiTransparent);
 	while (!WindowShouldClose())
 	{
+		int screenWidth = GetScreenWidth();
+		int screenHeight = GetScreenHeight();
+		float canvasDisplayWidth = canvas.width * canvas.pixelSize;
+		float canvasDisplayHeight = canvas.height * canvas.pixelSize;
+		canvas.offsetX = (screenWidth - canvasDisplayWidth) * 0.5f;
+		canvas.offsetY = (screenHeight - canvasDisplayHeight) * 0.5f; 
 
 		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 			Vector2 mouse = GetMousePosition();
@@ -86,10 +100,37 @@ int main(void) {
 		}
 		syncTex(&canvas);
 		BeginDrawing();
-		ClearBackground(DARKGRAY);
+		ClearBackground((Color) { 32, 32, 36, 255 });
+		Color lightCheck = (Color){ 200,200,200,255 };
+		Color darkCheck = (Color){ 150,150,150,255 };
+
+		for (int y = 0; y < canvas.height; y++) {
+			for (int x = 0; x < canvas.width; x++) {
+				Color tilecolor = ((x + y) % 2 == 0) ? lightCheck : darkCheck;
+				DrawRectangle(
+					(int)(canvas.offsetX + x * canvas.pixelSize),
+					(int)(canvas.offsetY + y * canvas.pixelSize),
+					(int)canvas.pixelSize, (int)canvas.pixelSize, tilecolor
+				);
+			}
+		}
 		Rectangle src = { 0.0f, 0.0f, (float)canvas.width, (float)canvas.height };
 		Rectangle destination = { canvas.offsetX, canvas.offsetY, canvas.width * canvas.pixelSize, canvas.height * canvas.pixelSize };
-		DrawTexturePro(canvas.texture, src, destination, (Vector2){0,0}, 0.0f, WHITE);
+		DrawTexturePro(canvas.texture, src, destination, (Vector2){0.0f,0.0f}, 0.0f, WHITE);
+		if (canvas.showGrid && canvas.pixelSize >= 4.0f) {
+			Color gridcolor = (Color){ 0,0,0,45 };
+
+			for (int x = 0; x <= canvas.width; x++) {
+				int lineX = (int)(canvas.offsetX + x * canvas.pixelSize);
+				DrawLine(lineX, (int)canvas.offsetY, lineX, (int)(canvas.offsetY + canvasDisplayHeight), gridcolor);
+
+			}
+			for (int y = 0; y <= canvas.height;y++) {
+				int liney = (int)(canvas.offsetY + y * canvas.pixelSize);
+				DrawLine((int)canvas.offsetX, liney, (int)(canvas.offsetX + canvasDisplayWidth), liney, gridcolor);
+			}
+		}
+		DrawRectangleLines((int)canvas.offsetX - 1, (int)canvas.offsetY - 1, (int)canvasDisplayWidth + 2, (int)canvasDisplayHeight + 2, (Color) { 220, 220, 220, 255 });
 		EndDrawing();
 
 
